@@ -18,8 +18,9 @@
 <div class="out">
 <div>Profit per kept order: <span class="big" id="profit"></span></div>
 <div>Margin: <b id="margin"></b> · Expected profit per order placed (after returns): <b id="expected"></b></div>
-<div>Break-even price: <b id="be"></b> · Price for target margin: <b id="tp"></b></div>
-<p><small>Model: percentage fees apply to selling price. A returned order refunds the price and percentage fees, but product+shipping+fixed+ad are lost (adjust cost if you recover the item). Always verify current platform fees.</small></p>
+<div>Break-even price (no returns): <b id="be"></b> · Break-even price (incl. returns): <b id="ber"></b></div>
+<div>Price for target margin (incl. returns): <b id="tp"></b></div>
+<p><small>Model: percentage fees apply to selling price. A returned order refunds the price and percentage fees, but product+shipping+fixed+ad are lost (adjust cost if you recover the item). "Incl. returns" prices solve expected profit per order placed = target, so at the incl.-returns break-even the expected profit after returns is $0. Always verify current platform fees.</small></p>
 </div>
 <p>Want the spreadsheet version with SKU tables, return-loss scenarios and price ladders? Get the <a href="https://aoteman3.gumroad.com/l/axryei">Seller Profit Template Pack (Excel) — $9 on Gumroad</a>.</p>
 <script>
@@ -31,11 +32,13 @@ const price=v('price'),pct=(v('plat')+v('pay')+v('aff'))/100,fixed=v('cost')+v('
 const profit=price*(1-pct)-fixed, margin=price?profit/price*100:0;
 const expected=(1-ret)*profit-ret*fixed;
 const be=(1-pct)>0?fixed/(1-pct):NaN;
-const denom=1-pct-v('target')/100, tp=denom>0?fixed/denom:NaN;
+const keep=(1-ret)*(1-pct);
+const ber=keep>0?fixed/keep:NaN;
+const denom=keep-v('target')/100, tp=denom>0?fixed/denom:NaN;
 const fmt=x=>isFinite(x)?'$'+x.toFixed(2):'—';
 $('profit').textContent=fmt(profit);$('profit').className='big '+(profit>=0?'pos':'neg');
 $('margin').textContent=margin.toFixed(1)+'%';$('expected').textContent=fmt(expected);
-$('be').textContent=fmt(be);$('tp').textContent=fmt(tp);}
+$('be').textContent=fmt(be);$('ber').textContent=fmt(ber);$('tp').textContent=fmt(tp);}
 document.querySelectorAll('input').forEach(i=>i.oninput=calc);calc();
 </script>
 <footer><p><small>Running a Shopify store? Show real shoppers live with <a href="https://partners.appsolvik.com/r/zijian" rel="sponsored">Appsolvik's trust widget</a> — code ZIJIAN for 20% off. (affiliate link)</small></p></footer>
